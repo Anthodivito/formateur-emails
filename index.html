@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Formateur">
 <meta name="theme-color" content="#0B0C0E">
 <title>Formateur d'Emails</title>
@@ -405,6 +405,13 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
   .btn.sm{height:40px;font-size:var(--f2)}
   .dico input,.lnkform input,.drawer .dc input,.drawer .dc textarea{font-size:var(--f3)!important}
   .toast{bottom:calc(var(--dock-b) + 76px)}
+}
+
+/* iOS 26 : le flou de bord (Liquid Glass) est imposé par le système et
+   déborde sous la barre d'état. On descend le titre pour qu'il ne floute
+   que le fond uni, où il devient quasi invisible. */
+@media (display-mode: standalone) and (max-width:980px){
+  .mhead{padding-top:calc(var(--s3) + env(safe-area-inset-top) + 18px)}
 }
 </style>
 <body>
