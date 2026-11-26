@@ -320,10 +320,6 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 
 /* ---------- iOS plein écran (app sur l'écran d'accueil) ---------- */
 @media (display-mode: standalone){
-  /* En mode app, iOS 26 a des bugs sur 100dvh (trop court) et 100lvh (trop long).
-     L'app est calée sur l'écran réel, comme la barre du bas : ils ne peuvent plus se décaler. */
-  .app{position:fixed;inset:0;height:auto}
-  html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:2147483647;pointer-events:none}
   button,nav,.dock,.mhead,.tabbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 }
 /* ---------- MOBILE ---------- */
@@ -408,11 +404,14 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
   .toast{bottom:calc(var(--dock-b) + 76px)}
 }
 
-/* iOS 26 : le flou de bord (Liquid Glass) est imposé par le système et
-   déborde sous la barre d'état. On descend le titre pour qu'il ne floute
-   que le fond uni, où il devient quasi invisible. */
-@media (display-mode: standalone) and (max-width:980px){
-  .mhead{padding-top:calc(var(--s3) + env(safe-area-inset-top) + 10px)}
+/* ---------- iOS 26 plein écran : actif sur mobile, sans dépendre du mode app ----------
+   - .app calée sur les bords réels de l'écran (évite les bugs 100dvh / 100lvh)
+   - bande opaque derrière la Dynamic Island
+   - titre descendu sous la zone de flou imposée par iOS */
+@media (max-width:980px){
+  .app{position:fixed;inset:0;height:auto}
+  html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:2147483647;pointer-events:none}
+  .mhead{padding-top:calc(var(--s3) + env(safe-area-inset-top) + 12px)}
 }
 </style>
 <body>
