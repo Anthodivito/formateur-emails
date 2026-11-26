@@ -322,17 +322,19 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 @media (display-mode: standalone){
   /* 100dvh peut être trop court en mode app sous iOS 26 : bande vide en bas */
   html,body,.app{height:100lvh}
+  html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:2147483647;pointer-events:none}
   button,nav,.dock,.mhead,.tabbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 }
 /* ---------- MOBILE ---------- */
 .tabbar{display:none}
 @media(max-width:980px){
+  :root{--dock-b:max(var(--s3),calc(env(safe-area-inset-bottom) - 12px))}
   .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);background:radial-gradient(600px 360px at 20% -8%,var(--accent-halo),transparent 70%),var(--bg)}
   .app.wide{grid-template-columns:1fr}
   .app.wide .main{display:flex}
   .rail{display:none}
 
-  .mhead{display:flex;align-items:center;gap:var(--s3);padding:calc(var(--s3) + env(safe-area-inset-top)) var(--s4) var(--s3)}
+  .mhead{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:var(--s3);padding:calc(var(--s3) + env(safe-area-inset-top)) var(--s4) var(--s3)}
   .mhead .ttl{flex:1;min-width:0}
   .mhead h1{font-size:var(--f4);font-weight:600;letter-spacing:-.01em;line-height:1.2}
   .mhead .sub{font-size:var(--f1);color:var(--text3);display:flex;align-items:center;gap:var(--s1)}
@@ -340,7 +342,7 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
   .mhead .icobtn{width:var(--h-touch);height:var(--h-touch)}
   .mhead #mMore{color:var(--accent);border-color:var(--accent-lo)}
 
-  .main{padding:0 var(--s4) 104px;gap:var(--s3)}
+  .main{padding:0 var(--s4) calc(var(--dock-b) + 72px);gap:var(--s3)}
   .bar{display:none}
   .editor{flex:1}
   #body{padding:var(--s4);font-size:var(--f3);line-height:1.6}
@@ -350,7 +352,7 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
   .status{gap:var(--s3)}
   .status span:nth-child(n+4){display:none}
 
-  .side{border-left:none;display:none;background:transparent;padding-bottom:96px}
+  .side{border-left:none;display:none;background:transparent;padding-bottom:calc(var(--dock-b) + 72px)}
   .app[data-view="desk"] .side,.app[data-view="phone"] .side,.app[data-view="bold"] .side{display:flex}
   .app[data-view="desk"] .main,.app[data-view="phone"] .main,.app[data-view="bold"] .main{display:none}
   .shead{padding:0 var(--s4) var(--s3)}
@@ -363,7 +365,7 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
   .insp{padding:0 var(--s4) var(--s4)}
 
   /* barre flottante + bouton principal */
-  .dock{display:flex;align-items:center;gap:var(--s3);position:fixed;left:var(--s4);right:var(--s4);bottom:calc(var(--s4) + env(safe-area-inset-bottom));z-index:15}
+  .dock{display:flex;align-items:center;gap:var(--s3);position:fixed;left:var(--s4);right:var(--s4);bottom:var(--dock-b);z-index:15}
   .tabbar{display:flex;flex:1;height:60px;align-items:center;justify-content:space-around;padding:0 var(--s2);background:rgba(27,30,35,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--border2);border-radius:var(--rf);box-shadow:var(--sh2)}
   .tabbar button{position:relative;width:52px;height:var(--h-touch);border-radius:var(--rf);display:grid;place-items:center;color:var(--text3);transition:background var(--dur) var(--ease),color var(--dur) var(--ease),transform var(--dur-fast) var(--ease)}
   .tabbar button:active{transform:scale(.92)}
@@ -402,7 +404,7 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
   .btn{height:var(--h-touch)}
   .btn.sm{height:40px;font-size:var(--f2)}
   .dico input,.lnkform input,.drawer .dc input,.drawer .dc textarea{font-size:var(--f3)!important}
-  .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(var(--dock-b) + 76px)}
 }
 </style>
 <body>
