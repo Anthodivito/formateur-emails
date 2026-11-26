@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Formateur">
-<meta name="theme-color" content="#0A0B0D">
+<meta name="theme-color" content="#0B0C0E">
 <title>Formateur d'Emails</title>
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="icon-180.png">
@@ -53,7 +54,8 @@
   --sans:var(--font); --serif:var(--font); --mono:var(--font);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
+html{height:100%;background:var(--bg);overscroll-behavior:none}
+body{height:100%;overscroll-behavior:none}
 body{
   background:var(--bg); color:var(--text);
   font-family:var(--font); font-size:var(--f2); line-height:1.5;
@@ -315,6 +317,13 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 .toast.err .i{background:var(--crit)}
 #clip{position:fixed;left:-9999px;top:0;background:#fff;color:#000;-webkit-text-fill-color:#000}
 
+
+/* ---------- iOS plein écran (app sur l'écran d'accueil) ---------- */
+@media (display-mode: standalone){
+  /* 100dvh peut être trop court en mode app sous iOS 26 : bande vide en bas */
+  html,body,.app{height:100lvh}
+  button,nav,.dock,.mhead,.tabbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+}
 /* ---------- MOBILE ---------- */
 .tabbar{display:none}
 @media(max-width:980px){
