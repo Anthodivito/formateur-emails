@@ -425,6 +425,7 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
   <symbol id="i-set" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
   <symbol id="i-max" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
   <symbol id="i-txt" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol>
@@ -440,6 +441,7 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 
   <header class="mhead">
     <div class="ttl"><h1>Formateur</h1><div class="sub"><span class="dot"></span>Brouillon enregistré</div></div>
+    <button class="icobtn round" id="mClear" aria-label="Effacer tout le mail"><svg><use href="#i-trash"/></svg></button>
     <button class="icobtn round" id="mDark" aria-label="Aperçu en thème sombre"><svg><use href="#i-moon"/></svg></button>
     <button class="icobtn round" id="mMore" aria-label="Plus d'options"><svg><use href="#i-more"/></svg></button>
   </header>
@@ -1649,6 +1651,13 @@ window.addEventListener('resize',function(){clearTimeout(window.rz);window.rz=se
   /* relais mobile vers les commandes d'origine */
   el('mCopy').addEventListener('click',function(){el('btnHtml').click();});
   el('mDark').addEventListener('click',function(){el('btnDark').click();});
+  /* effacer tout le mail, annulable 9 s depuis le toast */
+  el('mClear').addEventListener('click',function(){
+    var s0=el('subj').value,b0=el('body').value;
+    if(!s0&&!b0){toast('Le mail est déjà vide');return;}
+    el('subj').value='';el('body').value='';render();
+    toast('Mail effacé',0,{l:'Annuler',f:function(){el('subj').value=s0;el('body').value=b0;render();}});
+  });
   function syncDark(){el('mDark').classList.toggle('on',el('btnDark').classList.contains('on'));}
   new MutationObserver(syncDark).observe(el('btnDark'),{attributes:true,attributeFilter:['class']});
   syncDark();
