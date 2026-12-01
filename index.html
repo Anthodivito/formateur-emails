@@ -231,8 +231,8 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 .dark .gwin .gact{border-color:#5F6368;color:#A8C7FA}
 .gwin::after{content:'';position:absolute;left:0;right:0;bottom:0;height:24px;pointer-events:none;background:linear-gradient(rgba(255,255,255,0),#fff)}
 .dark .gwin::after{background:linear-gradient(rgba(27,28,30,0),#1B1C1E)}
-.mailbody a{color:#222222;text-decoration:underline;font-weight:700}
-.dark .mailbody a{color:#E3E3E3}
+.mailbody a{color:#1155CC;text-decoration:underline}
+.dark .mailbody a{color:#8AB4F8}
 
 /* ---------- MESURES ---------- */
 .readout{display:flex;gap:var(--s5);flex-wrap:wrap;justify-content:center;padding:var(--s3) var(--s4);border-top:1px solid var(--border);background:var(--surface)}
@@ -315,7 +315,7 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 .toast.on{transform:translate(-50%,0);opacity:1}
 .toast .i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
 .toast.err .i{background:var(--crit)}
-#clip{position:fixed;left:-9999px;top:0;background:#fff;color:#000;-webkit-text-fill-color:#000}
+#clip{position:fixed;left:-9999px;top:0}
 
 
 /* ---------- iOS plein écran (app sur l'écran d'accueil) ---------- */
@@ -794,18 +794,18 @@ function mailInner(lines,forCopy){
   for(var i=0;i<b.length;i++){
     var k=b[i].kind,it=b[i].items;
     if(k==='ul'){
-      h+=forCopy?'<ul style="margin:0 0 15px 0;padding-left:22px">':'<ul>';
-      for(var j=0;j<it.length;j++)h+=(forCopy?'<li style="margin:0 0 6px 0">':'<li>')+it[j]+'</li>';
+      h+='<ul>'; /* copie : balisage natif Gmail, sans aucun style */
+      for(var j=0;j<it.length;j++)h+='<li>'+it[j]+'</li>';
       h+='</ul>';
     }else{ /* signature comprise : même taille, même couleur que le reste du mail */
-      h+=(forCopy?'<p style="margin:0 0 15px 0">':'<p>')+it.join('<br>')+'</p>';
+      h+=forCopy?'<div>'+it.join('</div><div>')+'</div><div><br></div>':'<p>'+it.join('<br>')+'</p>';
     }
   }
   return h;
 }
 function mailForCopy(lines){
-  var inner=mailInner(lines,true).replace(/<a href=/g,'<a style="color:#222222;text-decoration:underline;font-weight:700" href=');
-  return '<div style="max-width:'+WIDTH+'px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6">'+inner+'</div>';
+  var inner=mailInner(lines,true).replace(/(<div><br><\/div>)+$/,''); /* ni police, ni taille, ni couleur : Gmail garde son style par défaut */
+  return '<div style="max-width:'+WIDTH+'px">'+inner+'</div>';
 }
 function plainText(text,cols){
   var src=text.replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g,'$1 : $2').replace(/\*\*/g,'');
@@ -1430,28 +1430,28 @@ function copyPlain(txt,msg){
   else toast('Copie refusée par le navigateur',1);
 }
 function copyRich(html,txt){
-  var done=function(){toast('Mis en forme — colle dans Gmail avec ⌘V');};
+  /* On écrit le HTML exact dans le presse-papiers via l'événement « copy » :
+     le navigateur ne recopie plus les styles calculés de la page (couleur noire, police). */
+  var done=function(){toast('Mis en forme — colle dans Gmail');},ok=false;
+  var h=function(e){e.clipboardData.setData('text/html',html);e.clipboardData.setData('text/plain',txt);e.preventDefault();ok=true;};
+  document.addEventListener('copy',h,true);
+  try{document.execCommand('copy');}catch(e){}
+  document.removeEventListener('copy',h,true);
+  if(ok){done();return;}
+  fallbackRich(html,txt,done);
+}
+function fallbackRich(html,txt,done){
   if(navigator.clipboard&&window.ClipboardItem){
     try{
       navigator.clipboard.write([new ClipboardItem({
         'text/html':new Blob([html],{type:'text/html'}),
-        'text/plain':new Blob([txt],{type:'text/plain'})})]).then(done,function(){fallbackRich(html,done);});
+        'text/plain':new Blob([txt],{type:'text/plain'})})]).then(done,function(){copyPlain(txt,'Copié en texte brut (copie riche refusée)');});
       return;
     }catch(e){}
   }
-  fallbackRich(html,done);
+  copyPlain(txt,'Copié en texte brut (copie riche refusée)');
 }
-function fallbackRich(html,done){
-  var el=$('clip'),ok=false;
-  el.innerHTML=html;
-  try{
-    var r=document.createRange();r.selectNodeContents(el);
-    var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);
-    ok=document.execCommand('copy');sel.removeAllRanges();
-  }catch(e){}
-  el.innerHTML='';
-  if(ok)done();else toast('Copie refusée par le navigateur',1);
-}
+/* (réservé) */
 function pushHist(){
   var d=new Date(),p=function(n){return (n<10?'0':'')+n;};
   HIST.unshift({d:p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+'h'+p(d.getMinutes()),s:$('subj').value,b:$('body').value});
