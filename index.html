@@ -413,6 +413,25 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
   html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:2147483647;pointer-events:none}
   .mhead{padding-top:calc(var(--s3) + env(safe-area-inset-top) + 14px)}
 }
+
+/* ---------- LIQUID GLASS + MOMENTS (déc. 2026) ----------
+   Le verre est posé par liquid-glass.js, les animations par moments.js.
+   Ici : seulement de quoi garder la charte (pastilles aux couleurs de l'app)
+   et les réglages « Matière du verre ». Retour arrière : supprimer ce bloc et les deux lignes en bas. */
+.seg.mo-seg>.mo-thumb{background:var(--surface3);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.tabbar.mo-seg>.mo-thumb{background:var(--accent-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 22px -10px var(--accent)}
+/* halo de l'éditeur : seulement pendant un travail de l'IA, jamais à la saisie ni au survol */
+.editor.mo-ringed:not(.mo-busy)>:is(.mo-ring,.mo-glow){opacity:0!important}
+.editor.mo-ringed:not(.mo-busy)>:is(.mo-ring,.mo-glow) i{animation-play-state:paused!important}
+.lgset{margin:0 12px 16px;padding:12px;border:1px solid var(--border);border-radius:var(--r2);display:flex;flex-direction:column;gap:12px}
+.lgset .lgr{display:flex;flex-direction:column;gap:6px}
+.lgset .lgh{display:flex;align-items:center;justify-content:space-between;font-size:var(--f1);color:var(--text2)}
+.lgset .lgh b{font-weight:500;color:var(--text)}
+.lgset .lgh .num{color:var(--accent);font-weight:600}
+.lgset input[type=range]{width:100%;accent-color:var(--accent)}
+.lgset .lge{display:flex;justify-content:space-between;font-size:11px;color:var(--text3)}
+.lgset .btn{width:100%}
+.pctrl label{white-space:nowrap}
 </style>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -526,7 +545,7 @@ Titres, étiquettes, montants, dates, horaires, lieux et livrables passent en gr
       <button data-t="phone" aria-label="Aperçu iPhone"><svg><use href="#i-phone"/></svg></button>
       <button data-t="bold" aria-label="Inspecteur de gras"><svg><use href="#i-bold"/></svg><span class="badge" id="tbBadge"></span></button>
     </div>
-    <button class="fab" id="mCopy" aria-label="Copier pour Gmail"><svg><use href="#i-copy"/></svg></button>
+    <button class="fab" id="mCopy" data-glass-tint="#C6A15B" aria-label="Copier pour Gmail"><svg><use href="#i-copy"/></svg></button>
   </div>
 </div>
 
@@ -1185,7 +1204,8 @@ function drawerHist(){
 function drawerSet(){
   var local=(location.protocol==='file:');
   openDrawer('Réglages',
-    '<div class="lbl" style="padding:6px 12px 8px">Gras automatique</div>'
+    (window.lgPanel?window.lgPanel():'')
+   +'<div class="lbl" style="padding:6px 12px 8px">Gras automatique</div>'
    +'<div style="padding:0 12px 8px"><div class="seg" style="width:100%">'
    +'<button data-act="pOai" style="flex:1"'+(AIPROV!=='gem'?' class="on"':'')+'>Compatible OpenAI</button>'
    +'<button data-act="pGem" style="flex:1"'+(AIPROV==='gem'?' class="on"':'')+'>Gemini</button></div></div>'
@@ -1685,7 +1705,52 @@ window.addEventListener('resize',function(){clearTimeout(window.rz);window.rz=se
 
   /* Échap ferme la feuille */
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet();});
+
+  /* ---------- Matière du verre (déc. 2026) ----------
+     Deux jauges lues en direct par liquid-glass.js : --lg-verre (Clair → Teinté) et --lg-teinte
+     (verre pur → couleur d'origine des cartes). Gardées dans ce navigateur (fe_verre). */
+  var LG0={verre:50,teinte:50},LG=Object.assign({},LG0,STORE.get('verre',{}));
+  function lgApply(){var r=document.documentElement.style;r.setProperty('--lg-verre',LG.verre);r.setProperty('--lg-teinte',LG.teinte);}
+  function lgRow(k,titre,g,d){return '<div class="lgr"><div class="lgh"><b>'+titre+'</b><span class="num" data-lgv="'+k+'">'+LG[k]+'</span></div>'
+    +'<input type="range" min="0" max="100" step="1" value="'+LG[k]+'" data-lg="'+k+'" aria-label="'+titre+'">'
+    +'<div class="lge"><span>'+g+'</span><span>'+d+'</span></div></div>';}
+  window.lgPanel=function(){return '<div class="lbl" style="padding:6px 12px 8px">Matière du verre</div><div class="lgset">'
+    +lgRow('verre','Transparence','Clair','Teinté')+lgRow('teinte','Teinte des cartes','Verre','Couleur d’origine')
+    +'<button class="btn sm" data-lg-reset>Revenir au réglage d’origine</button></div>';};
+  var dbody=el('dbody');
+  dbody.addEventListener('input',function(e){
+    var k=e.target.dataset&&e.target.dataset.lg;if(!k)return;
+    LG[k]=+e.target.value;var v=dbody.querySelector('[data-lgv="'+k+'"]');if(v)v.textContent=LG[k];
+    lgApply();STORE.set('verre',LG);
+  });
+  dbody.addEventListener('click',function(e){
+    if(!e.target.closest('[data-lg-reset]'))return;
+    LG=Object.assign({},LG0);lgApply();STORE.set('verre',LG);
+    dbody.querySelectorAll('[data-lg]').forEach(function(i){i.value=LG[i.dataset.lg];i.dispatchEvent(new Event('input',{bubbles:true}));});
+    toast('Verre remis au réglage d’origine');
+  });
+  lgApply();
+
+  /* Halo autour de l'éditeur tant que l'IA travaille (boutons ✦ désactivés pendant l'appel) */
+  var editor=document.querySelector('.editor');
+  function syncBusy(){editor.classList.toggle('mo-busy',!!document.querySelector('button[disabled].ia-write,button[disabled].ia-fix,button[disabled].ia-bold'));}
+  new MutationObserver(syncBusy).observe(document.body,{subtree:true,attributes:true,attributeFilter:['disabled']});
+
+  /* Gerbe de réussite quand la copie vers Gmail a marché */
+  new MutationObserver(function(){
+    var t=el('toast');
+    if(!window.Moments||!t.classList.contains('on')||t.classList.contains('err')||!/^Mis en forme/.test(el('tmsg').textContent))return;
+    var b=el('mCopy').offsetWidth?el('mCopy'):el('btnHtml');Moments.burst(b);
+  }).observe(el('tmsg'),{childList:true,characterData:true,subtree:true});
 })();
 </script>
+
+<!-- Liquid Glass (Glisse). Pour revenir en arrière : supprimer cette ligne. -->
+<script src="liquid-glass.js?v=1" data-select=".card, .tabbar, .icobtn.round, .fab, .seg, .sheet, .drawer, .toast"
+  data-tone="equilibre" data-tint="adaptatif" data-refraction="auto"
+  data-accent="var(--accent)" data-convert="slider"></script>
+<!-- Moments premium. Pour revenir en arrière : supprimer cette ligne. -->
+<script src="moments.js?v=1" data-light=".card" data-seg=".seg, .tabbar" data-bump="#bcount, #tbBadge"
+  data-ring=".editor" data-ring-colors="accent" data-accent="rgba(226,198,140,.9)"></script>
 </body>
 </html>
