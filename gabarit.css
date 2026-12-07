@@ -1,0 +1,122 @@
+/* ==================================================================
+   GABARIT — kit commun des apps d'Anthony · v1 (07/12/2026)
+   Source : ~/Documents/Projets/Gabarit/kit/gabarit.css
+   Rôles de couleur, en-tête (modèle Life360), dock (modèle Prospect,
+   sans trait, sans latence), loupe, jauges Verre / Contraste.
+   L'app pose sa palette (6 teintes) dans --c-* ; tout le reste suit.
+   Life360 : ne charge PAS la section « 2. Neutres teintés » (voir passation).
+   ================================================================== */
+
+/* ---------- 1. Palette de l'app (remplacée par charte.json) ---------- */
+:root{
+  --c-nuit:#1F160A; --c-sombre:#4A3618; --c-moyen:#80602A;
+  --c-accent:#D4AA5A; --c-clair:#F0CF86; --c-pale:#FBF1D8;
+  --c-accent-rgb:212 170 90;
+  --c-encre:#1F160A;            /* encre sur l'accent : nuit si l'accent est clair, sinon blanc */
+}
+
+/* ---------- 2. Neutres teintés (fond, surfaces) ---------- */
+:root{
+  --fond:color-mix(in srgb,var(--c-nuit) 38%,#000);
+  --surface:color-mix(in srgb,var(--c-nuit) 45%,#0b0b0d);
+  --eleve:color-mix(in srgb,var(--c-sombre) 35%,#16161a);
+  --lisere:color-mix(in srgb,var(--c-clair) 10%,transparent);
+}
+
+/* ---------- 3. Rôles (les composants n'utilisent QUE ceux-ci) ---------- */
+:root{
+  --texte:#fff;
+  --texte-2:color-mix(in srgb,#a1a1a6,#fff calc(var(--g-contraste,0) * 45%));
+  --texte-3:color-mix(in srgb,#6e6e73,#fff calc(var(--g-contraste,0) * 40%));
+  --accent:var(--c-accent);
+  --accent-survol:var(--c-clair);
+  --accent-presse:var(--c-moyen);
+  --accent-texte:var(--c-clair);           /* textes et icônes colorés sur fond sombre */
+  --accent-doux:rgb(var(--c-accent-rgb) / .16);
+  --accent-halo:rgb(var(--c-accent-rgb) / .4);
+  --accent-encre:var(--c-encre);
+  --focus:var(--c-clair);
+  --succes:#30D158; --alerte:#FF9F0A; --erreur:#FF453A;   /* jamais la couleur de l'app */
+  /* voile de lisibilité posé sur les cartes (jauge Contraste, 0 → 0,45) */
+  --g-voile:calc(var(--g-contraste,0) * .45);
+}
+
+/* ---------- 4. Système (échelles communes) ---------- */
+:root{
+  --e1:4px; --e2:8px; --e3:12px; --e4:16px; --e5:24px; --e6:32px; --e7:48px;
+  --r1:8px; --r2:12px; --r3:16px; --r4:24px;
+  --f1:12px; --f2:14px; --f3:16px; --f4:20px; --f5:28px; --fkpi:40px;
+  --mvt:cubic-bezier(.2,.8,.2,1);
+  --safet:env(safe-area-inset-top,0px); --safeb:env(safe-area-inset-bottom,0px);
+  --dock-h:62px; --dock-b:max(12px,calc(var(--safeb) - 4px));
+  --g-haut:calc(var(--safet) + 26px + 44px + 8px);   /* hauteur de l'en-tête mobile */
+}
+
+/* ---------- 5. Couleur partout où elle doit aller ---------- */
+html{accent-color:var(--accent);caret-color:var(--accent);scrollbar-color:color-mix(in srgb,var(--c-clair) 30%,transparent) transparent}
+::selection{background:rgb(var(--c-accent-rgb) / .35);color:#fff}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+progress,meter{accent-color:var(--accent)}
+
+/* ---------- 6. EN-TÊTE mobile (modèle Life360 : aucune barre) ---------- */
+@media (max-width:980px){
+  .g-top{position:sticky;top:0;z-index:20;background:var(--g-fond-haut,var(--fond));border:0;
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+    padding:calc(12px + var(--safet) + 14px) var(--e4) var(--e2);display:flex;align-items:center;gap:var(--e3)}
+  .g-top::after{content:"";position:absolute;left:0;right:0;top:100%;height:22px;pointer-events:none;
+    background:linear-gradient(var(--g-fond-haut,var(--fond)),transparent)}
+}
+.g-marque{display:flex;align-items:center;gap:var(--e3);min-width:0;flex:1}
+.g-marque .g-logo{width:36px;height:36px;flex-shrink:0;margin:-2px}
+.g-marque .g-logo :is(svg,img){width:100%;height:100%;display:block}
+.g-marque b{font-size:var(--f4);font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-actions{display:flex;gap:var(--e2);flex-shrink:0}
+.g-rond{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;color:var(--texte);
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--lisere);transition:transform .15s ease-out,background .15s ease-out}
+.g-rond:active{transform:scale(.92);background:rgba(255,255,255,.1)}
+
+/* ---------- 7. DOCK mobile (modèle Prospect, sans trait, sans latence) ---------- */
+.g-basbar{position:fixed;left:var(--e4);right:var(--e4);bottom:var(--dock-b);z-index:40;display:flex;align-items:center;gap:var(--e3)}
+@media (min-width:981px){.g-basbar{display:none}}
+.g-dock{position:relative;flex:1;min-width:0;height:var(--dock-h);border-radius:31px;padding:5px;touch-action:none;
+  background:rgba(30,30,34,.42);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.45);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.g-tabs{display:flex;height:52px;position:relative;z-index:1}
+.g-tab{flex:1 1 0;min-width:0;display:grid;place-items:center;color:var(--texte-2);background:none;border:0;padding:0;cursor:pointer}
+.g-tab svg{width:24px;height:24px}
+.g-bulle{position:absolute;top:5px;left:0;height:52px;z-index:2;pointer-events:none;will-change:transform}
+.g-bulle-in{position:absolute;inset:0;border-radius:26px;overflow:hidden;will-change:transform;background:rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 1px rgba(255,255,255,.06),inset 0 0 0 .5px rgba(255,255,255,.1);
+  transition:background .2s ease-out,box-shadow .2s ease-out}
+.g-bulle-in::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(80% 60% at 25% 0%,rgba(255,255,255,.16),transparent 70%)}
+.g-dock.g-leve .g-bulle-in{background:rgba(255,255,255,.17);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.2),0 8px 22px rgba(0,0,0,.4)}
+.g-lens{position:absolute;top:0;left:0;height:52px;display:flex;transform-origin:0 0;will-change:transform}
+.g-lens>span{flex:0 0 auto;display:grid;place-items:center;color:var(--accent-texte)}
+.g-lens svg{width:24px;height:24px}
+.g-plus{width:62px;height:62px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;border:0;cursor:pointer;
+  background:var(--accent);color:var(--accent-encre);
+  box-shadow:0 8px 24px var(--accent-halo),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease-out}
+.g-plus:active{transform:scale(.92)}
+.g-plus[hidden]{display:none}
+
+/* ---------- 8. Écrans côte à côte (mode « pager ») ---------- */
+.g-pager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.g-pager::-webkit-scrollbar{display:none}
+.g-pager.g-libre{scroll-snap-type:none}
+.g-pager>*{box-sizing:border-box;flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior-y:contain}
+
+/* ---------- 9. Jauges Verre / Contraste (panneau Réglages de l'app) ---------- */
+.g-jauges{display:flex;flex-direction:column;gap:var(--e4)}
+.g-jauge{display:flex;flex-direction:column;gap:var(--e2)}
+.g-jauge-l{display:flex;justify-content:space-between;font-size:var(--f2);color:var(--texte-2)}
+.g-jauge-l b{color:var(--texte);font-weight:500}
+.g-jauge input{width:100%;accent-color:var(--accent)}
+.g-jauge-b{display:flex;justify-content:space-between;font-size:var(--f1);color:var(--texte-3)}
+.g-raz{align-self:flex-start;font-size:var(--f2);color:var(--accent-texte);background:none;border:0;padding:var(--e2) 0;cursor:pointer}
+/* Voile de lisibilité : l'app ajoute la classe g-lisible aux cartes (ombre intérieure = sous le texte, au-dessus du fond) */
+.g-lisible{box-shadow:inset 0 0 0 100vmax rgb(0 0 0 / var(--g-voile)),var(--g-ombre,0 0 #0000)!important}
+
+@media (prefers-reduced-motion:reduce){.g-dock *,.g-plus,.g-rond{transition-duration:.01ms!important}}

@@ -7,13 +7,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Formateur">
-<meta name="theme-color" content="#0B0C0E">
+<meta name="theme-color" content="#03060E">
+<meta name="application-name" content="Formateur">
 <title>Formateur d'Emails</title>
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
-<link rel="apple-touch-icon-precomposed" sizes="180x180" href="icon-180.png">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<!-- Gabarit commun (rôles de couleur, en-tête, dock, jauges). Source : ~/Documents/Projets/Gabarit/kit -->
+<link rel="stylesheet" href="gabarit.css?v=1">
 <style>
 /* =========================================================
    SYSTÈME CARREL — identique d'un outil à l'autre.
@@ -27,13 +30,19 @@
   /* typographie */
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;
   --f1:12px; --f2:14px; --f3:16px; --f4:20px; --f5:28px;
-  /* neutres (sombre) */
-  --bg:#0B0C0E; --surface:#141619; --surface2:#1B1E23; --surface3:#22262C;
-  --border:#25292F; --border2:#323741;
-  --text:#ECEDEF; --text2:#9BA1AB; --text3:#7A818C;
-  /* accent de l'outil */
-  --accent:#C6A15B; --accent-hi:#E2C68C; --accent-lo:#8A7030;
-  --accent-soft:rgba(198,161,91,.14); --accent-halo:rgba(198,161,91,.07); --on-accent:#17130A;
+  /* palette Bleu courrier (charte.json › formateur-emails), nuit → pâle */
+  --c-nuit:#080F24; --c-sombre:#102B55; --c-moyen:#164B9A;
+  --c-accent:#2879D0; --c-clair:#72B9F5; --c-pale:#D9EEFF;
+  --c-accent-rgb:40 121 208; --c-encre:#fff;
+  /* neutres teintés : branchés sur les rôles du gabarit (--fond, --surface, --eleve, --lisere) */
+  --bg:var(--fond); --surface2:var(--eleve); --surface3:color-mix(in srgb,var(--c-sombre) 45%,#1c1d22);
+  --border:var(--lisere); --border2:color-mix(in srgb,var(--c-clair) 18%,transparent);
+  --text:var(--texte); --text2:var(--texte-2); --text3:var(--texte-3);
+  /* accent de l'outil : branché sur les rôles (accent, accent-survol, accent-presse) */
+  --accent-hi:var(--accent-survol); --accent-lo:var(--accent-presse);
+  --accent-soft:var(--accent-doux); --on-accent:var(--accent-encre);
+  --fe-lueur:rgb(var(--c-accent-rgb) / .09);   /* lumière de fond, en bas de l'écran */
+  --fe-ressort:cubic-bezier(.34,1.56,.64,1); --fe-soleil:#FFD34D;   /* catalogue : m04 Toast, m02 Theme Switch */
   /* états */
   --ok:#4FB286; --warn:#D9A441; --crit:#E0705D;
   /* ombres (2 niveaux) */
@@ -64,8 +73,8 @@ body{
 }
 button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 button{background:none;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-::selection{background:rgba(198,161,91,.28)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+::selection{background:rgb(var(--c-accent-rgb) / .35)}
 .lbl{font-size:var(--f1);color:var(--text3);font-weight:500}
 .num{font-variant-numeric:tabular-nums}
 .ico{width:var(--ico);height:var(--ico);stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -81,7 +90,7 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
   background:var(--surface2); border:1px solid var(--border2); color:var(--text);
   transition:background var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease),opacity var(--dur-fast);
 }
-.btn:hover{background:var(--surface3);border-color:#3D434E}
+.btn:hover{background:var(--surface3);border-color:color-mix(in srgb,var(--c-clair) 26%,transparent)}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.45;pointer-events:none}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
@@ -100,14 +109,14 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 }
 .icobtn:hover{background:var(--surface2);color:var(--text)}
 .icobtn:active{transform:scale(.94)}
-.icobtn.on{color:var(--accent);background:var(--accent-soft)}
+.icobtn.on{color:var(--accent-texte);background:var(--accent-soft)}
 .icobtn svg{width:var(--ico);height:var(--ico);stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .icobtn.round{border-radius:var(--rf);background:var(--surface);border:1px solid var(--border)}
 
 /* ---------- SHELL ---------- */
 .app{
   display:grid;grid-template-columns:var(--rail) minmax(0,1fr) var(--side);height:100vh;height:100dvh;
-  background:radial-gradient(900px 500px at 30% -10%,var(--accent-halo),transparent 70%),var(--bg);
+  background:radial-gradient(900px 520px at 72% 112%,var(--fe-lueur),transparent 70%),var(--bg);
 }
 .app.wide{grid-template-columns:var(--rail) minmax(0,1fr)}
 .app.wide .main{display:none}
@@ -115,10 +124,11 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 
 /* ---------- RAIL ---------- */
 .rail{border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:var(--s4) 0;gap:var(--s2);z-index:22}
-.rail .mark{width:32px;height:32px;border-radius:var(--r2);background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:var(--f2);font-weight:600;margin-bottom:var(--s2);user-select:none}
+.rail .mark{width:36px;height:36px;margin-bottom:var(--s2);user-select:none}
+.rail .mark img{width:100%;height:100%;display:block}
 .rail button{width:var(--h-ctl);height:var(--h-ctl);border-radius:var(--r2);display:grid;place-items:center;color:var(--text3);transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
 .rail button:hover{color:var(--text);background:var(--surface2)}
-.rail button.on{color:var(--accent);background:var(--accent-soft)}
+.rail button.on{color:var(--accent-texte);background:var(--accent-soft)}
 .rail button svg{width:var(--ico);height:var(--ico);stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .rail .sp{flex:1}
 
@@ -164,8 +174,9 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--border);border-radius:var(--r2);padding:var(--s1);gap:var(--s1)}
 .seg button{height:28px;padding:0 var(--s3);border-radius:var(--r1);font-size:var(--f1);font-weight:500;color:var(--text3);transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease);display:inline-flex;align-items:center;gap:var(--s1)}
 .seg button:hover{color:var(--text)}
-.seg button.on{background:var(--surface3);color:var(--accent);font-weight:600}
+.seg button.on{background:var(--surface3);color:var(--accent-texte);font-weight:600}
 .seg .num{font-size:var(--f1)}
+.seg button{white-space:nowrap}   /* gabarit : jamais un libellé sur deux lignes */
 .stage{flex:1;overflow-y:auto;overflow-x:hidden;padding:var(--s4) var(--s4) var(--s5);display:flex;flex-direction:column;align-items:center;gap:var(--s2);background:var(--bg)}
 .stage::-webkit-scrollbar{width:8px}
 .stage::-webkit-scrollbar-thumb{background:var(--border2);border-radius:var(--s1)}
@@ -238,13 +249,13 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 .readout{display:flex;gap:var(--s5);flex-wrap:wrap;justify-content:center;padding:var(--s3) var(--s4);border-top:1px solid var(--border);background:var(--surface)}
 .readout div{text-align:center;min-width:56px}
 .readout .v{display:block;font-size:var(--f4);font-weight:600;color:var(--text);letter-spacing:-.01em;line-height:1.2}
-.readout div:first-child .v{color:var(--accent)}
+.readout div:first-child .v{color:var(--accent-texte)}
 .readout .k{font-size:var(--f1);color:var(--text3)}
 .pctrl{display:flex;align-items:center;gap:var(--s3);padding:0 var(--s4) var(--s3);flex-wrap:wrap}
 .pctrl.off{display:none}
 .pctrl label{display:flex;align-items:center;gap:var(--s2);font-size:var(--f1);color:var(--text3);flex:1 1 200px;min-width:160px}
 .pctrl input[type=range]{flex:1;min-width:72px;accent-color:var(--accent);height:var(--s1)}
-.pctrl .num{color:var(--accent);font-size:var(--f1);font-weight:600;min-width:28px;text-align:right}
+.pctrl .num{color:var(--accent-texte);font-size:var(--f1);font-weight:600;min-width:28px;text-align:right}
 
 /* ---------- INSPECTEUR ---------- */
 .insp{flex:1;overflow-y:auto;padding:var(--s3) var(--s4) var(--s5);display:none;flex-direction:column;gap:var(--s2)}
@@ -258,7 +269,7 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 .row .c{font-size:var(--f1);color:var(--text3);flex:none}
 .sw{width:36px;height:22px;border-radius:var(--rf);background:var(--border2);position:relative;flex:none;transition:background var(--dur) var(--ease)}
 .sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--text2);transition:transform var(--dur) var(--ease),background var(--dur)}
-.sw.on{background:rgba(198,161,91,.5)}
+.sw.on{background:rgb(var(--c-accent-rgb) / .5)}
 .sw.on::after{transform:translateX(14px);background:var(--accent-hi)}
 .insp .grp{display:flex;align-items:center;gap:var(--s2);margin:var(--s3) 0 var(--s1)}
 .insp .grp .ln{flex:1;height:1px;background:var(--border)}
@@ -278,18 +289,18 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 .lnk .m br{display:none}
 .lnk .m .t{display:block;font-size:var(--f2);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lnk .m .u{display:block;font-size:var(--f1);color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lnk .go{color:var(--accent);font-size:var(--f1);font-weight:600;flex:none;padding:var(--s2)}
+.lnk .go{color:var(--accent-texte);font-size:var(--f1);font-weight:600;flex:none;padding:var(--s2)}
 .lnk .go.used{color:var(--ok)}
 .lnkform{display:grid;grid-template-columns:56px 1fr;gap:var(--s2);margin-top:var(--s2)}
 .lnkform input{height:var(--h-ctl);background:var(--bg);border:1px solid var(--border);border-radius:var(--r2);padding:0 var(--s3);font-size:var(--f2)}
 .lnkform input:focus{outline:none;border-color:var(--accent-lo)}
 .lnkform .full{grid-column:1/-1}
 
-.zoomtag{position:absolute;right:var(--s3);top:var(--s3);cursor:pointer;border:1px solid var(--border2);background:rgba(11,12,14,.8);color:var(--accent-hi);font-size:var(--f1);font-weight:500;padding:var(--s1) var(--s2);border-radius:var(--r1);z-index:2}
+.zoomtag{position:absolute;right:var(--s3);top:var(--s3);cursor:pointer;border:1px solid var(--border2);background:color-mix(in srgb,var(--fond) 80%,transparent);color:var(--accent-hi);font-size:var(--f1);font-weight:500;padding:var(--s1) var(--s2);border-radius:var(--r1);z-index:2}
 .stagewrap{position:relative;flex:1;display:flex;flex-direction:column;min-height:0}
 
 /* ---------- TIROIR (bureau) / FEUILLE (mobile) ---------- */
-.scrim{position:fixed;inset:0;background:rgba(5,6,8,.6);opacity:0;pointer-events:none;transition:opacity var(--dur) var(--ease);z-index:20}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity var(--dur) var(--ease);z-index:20}
 .scrim.on{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:0;left:var(--rail);bottom:0;width:360px;max-width:88vw;background:var(--surface);border-right:1px solid var(--border);z-index:21;transform:translateX(calc(-100% - var(--rail) - 24px));visibility:hidden;transition:transform var(--dur-slow) var(--ease),visibility 0s var(--dur-slow);display:flex;flex-direction:column;box-shadow:var(--sh2)}
 .drawer.on{transform:none;visibility:visible;transition:transform var(--dur-slow) var(--ease),visibility 0s}
@@ -311,10 +322,14 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 .item.used .n::after{content:' ✓';color:var(--accent-hi)}
 
 /* ---------- TOAST ---------- */
-.toast{position:fixed;left:50%;bottom:var(--s5);transform:translate(-50%,120px);opacity:0;background:var(--surface3);border:1px solid var(--border2);color:var(--text);padding:var(--s3) var(--s4);border-radius:var(--r2);font-size:var(--f2);box-shadow:var(--sh2);display:flex;align-items:center;gap:var(--s2);z-index:40;transition:transform var(--dur-slow) var(--ease),opacity var(--dur-slow) var(--ease);width:max-content;max-width:calc(100vw - 32px)}
-.toast.on{transform:translate(-50%,0);opacity:1}
-.toast .i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+/* m04 Toast (catalogue) : pilule qui descend sous l'en-tête, pastille ronde, ressort */
+.toast{position:fixed;left:50%;bottom:var(--s5);transform:translate(-50%,80px) scale(.8);opacity:0;background:var(--surface3);border:1px solid var(--border2);color:var(--text);min-height:40px;padding:var(--s2) var(--s4) var(--s2) var(--s2);border-radius:20px;font-size:var(--f2);font-weight:600;box-shadow:var(--sh2);display:flex;align-items:center;gap:var(--s2);z-index:40;transition:transform .5s var(--fe-ressort),opacity .3s var(--ease);width:max-content;max-width:calc(100vw - 32px)}
+.toast.on{transform:translate(-50%,0) scale(1);opacity:1}
+.toast .i{width:26px;height:26px;border-radius:13px;background:var(--ok);flex:none;display:grid;place-items:center;color:#fff}
+.toast .i::after{content:"";width:6px;height:11px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .toast.err .i{background:var(--crit)}
+.toast.err .i::after{content:"!";width:auto;height:auto;border:0;transform:none;font-size:var(--f2);font-weight:700;line-height:1}
+@media (prefers-reduced-motion:reduce){.toast{transition-duration:.01ms}}
 #clip{position:fixed;left:-9999px;top:0}
 
 
@@ -324,24 +339,31 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
   html,body,.app{height:100lvh}
   button,nav,.dock,.mhead,.tabbar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 }
+/* ---------- ZONE DU GLISSÉ (gabarit) : transparente au bureau, colonne sur mobile ---------- */
+.g-vues{display:contents}
 /* ---------- MOBILE ---------- */
 .tabbar{display:none}
 @media(max-width:980px){
   :root{--dock-b:max(var(--s3),calc(env(safe-area-inset-bottom) - 4px))}
-  .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);background:radial-gradient(600px 360px at 20% -8%,var(--accent-halo),transparent 70%),var(--bg)}
+  .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);background:radial-gradient(520px 380px at 78% 108%,var(--fe-lueur),transparent 70%),var(--bg)}
   .app.wide{grid-template-columns:1fr}
   .app.wide .main{display:flex}
   .rail{display:none}
+  /* au-dessus du fondu de l'en-tête : ici rien ne défile sous l'en-tête, le fondu ne doit pas mordre sur la carte Objet */
+  .g-vues{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;z-index:6}
+  .g-vues>.main,.g-vues>.side{flex:1 1 auto;min-height:0}
 
-  .mhead{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:var(--s3);padding:calc(var(--s3) + env(safe-area-inset-top)) var(--s4) var(--s3)}
+  .mhead{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:var(--s3);padding:calc(var(--s3) + env(safe-area-inset-top)) var(--s4) var(--s2)}
   .mhead .ttl{flex:1;min-width:0}
-  .mhead h1{font-size:var(--f4);font-weight:600;letter-spacing:-.01em;line-height:1.2}
-  .mhead .sub{font-size:var(--f1);color:var(--text3);display:flex;align-items:center;gap:var(--s1)}
+  .mhead h1{font-size:var(--f4);font-weight:600;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mhead .sub{display:none}   /* gabarit : logo + nom seulement */
   .mhead .sub .dot{width:6px;height:6px;border-radius:50%;background:var(--ok)}
   .mhead .icobtn{width:var(--h-touch);height:var(--h-touch)}
-  .mhead #mMore{color:var(--accent);border-color:var(--accent-lo)}
+  /* gabarit : 2 boutons ronds (fond blanc 6 %, liseré intérieur) ; la lune passe dans l'en-tête des aperçus */
+  .mhead .icobtn.round{background:rgba(255,255,255,.06);border:0;box-shadow:inset 0 0 0 1px var(--lisere);color:var(--text)}
+  .mhead #mDark{display:none}
 
-  .main{padding:0 var(--s4) calc(var(--dock-b) + 72px);gap:var(--s3)}
+  .main{padding:0 var(--s4) calc(var(--dock-b) + 74px);gap:var(--s3)}
   .bar{display:none}
   .editor{flex:1}
   #body{padding:var(--s4);font-size:var(--f3);line-height:1.6}
@@ -351,11 +373,13 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
   .status{gap:var(--s3)}
   .status span:nth-child(n+4){display:none}
 
-  .side{border-left:none;display:none;background:transparent;padding-bottom:calc(var(--dock-b) + 72px)}
+  .side{border-left:none;display:none;background:transparent;padding-bottom:calc(var(--dock-b) + 74px)}
   .app[data-view="desk"] .side,.app[data-view="phone"] .side,.app[data-view="bold"] .side{display:flex}
   .app[data-view="desk"] .main,.app[data-view="phone"] .main,.app[data-view="bold"] .main{display:none}
   .shead{padding:0 var(--s4) var(--s3)}
-  .shead #segView,.shead #btnFull,.shead #btnDark{display:none}
+  .shead #segView,.shead #btnFull{display:none}
+  .app[data-view="bold"] .shead #btnDark{display:none}
+  .shead #btnDark{width:auto;height:var(--h-touch)}
   .shead::before{content:attr(data-title);font-size:var(--f3);font-weight:600;flex:1}
   .shead .sp{display:none}
   .shead .icobtn{width:var(--h-touch);height:var(--h-touch)}
@@ -363,32 +387,32 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
   .readout{background:transparent;border-top:none}
   .insp{padding:0 var(--s4) var(--s4)}
 
-  /* barre flottante + bouton principal */
+  /* barre flottante + bouton principal — gabarit : pilule de verre 62 px, bulle, loupe (kit gabarit.css) */
   .dock{display:flex;align-items:center;gap:var(--s3);position:fixed;left:var(--s4);right:var(--s4);bottom:var(--dock-b);z-index:15}
-  .tabbar{display:flex;flex:1;height:60px;align-items:center;justify-content:space-around;padding:0 var(--s2);background:rgba(27,30,35,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--border2);border-radius:var(--rf);box-shadow:var(--sh2)}
-  .tabbar button{position:relative;width:52px;height:var(--h-touch);border-radius:var(--rf);display:grid;place-items:center;color:var(--text3);transition:background var(--dur) var(--ease),color var(--dur) var(--ease),transform var(--dur-fast) var(--ease)}
+  .tabbar{display:flex}
+  .tabbar button{position:relative;height:52px;border-radius:26px;transition:transform var(--dur-fast) var(--ease)}
   .tabbar button:active{transform:scale(.92)}
-  .tabbar button.on{background:var(--accent-soft);color:var(--accent)}
-  .tabbar button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-  .tabbar .badge{position:absolute;top:4px;right:6px;min-width:18px;height:18px;padding:0 var(--s1);border-radius:var(--rf);background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:600;line-height:18px;text-align:center}
-  .tabbar .badge:empty,.tabbar .badge[data-n="0"]{display:none}
-  .fab{width:60px;height:60px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;box-shadow:var(--sh2);flex:none;transition:transform var(--dur-fast) var(--ease),background var(--dur-fast)}
-  .fab:active{transform:scale(.92);background:var(--accent-hi)}
+  .tabbar button svg,.g-lens svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  .g-lens>span{position:relative}
+  .tabbar .badge,.g-lens .badge{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 var(--s1);border-radius:var(--rf);background:var(--accent);color:var(--on-accent);font-size:var(--f1);font-weight:600;line-height:18px;text-align:center}
+  .tabbar .badge:empty,.tabbar .badge[data-n="0"],.g-lens .badge:empty,.g-lens .badge[data-n="0"]{display:none}
+  .fab{flex:none}
+  .fab:active{background:var(--accent-presse)}
   .fab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
   /* feuille « Options » */
-  .sheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;max-height:88dvh;background:var(--surface);border-top:1px solid var(--border2);border-radius:var(--r4) var(--r4) 0 0;z-index:21;transform:translateY(105%);transition:transform var(--dur-slow) var(--ease);padding:var(--s2) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom));box-shadow:var(--sh2);overflow-y:auto}
+  .sheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;max-height:88dvh;background:var(--surface);border-top:1px solid var(--border2);border-radius:var(--r4) var(--r4) 0 0;z-index:21;transform:translateY(105%);transition:transform 300ms var(--ease);padding:var(--s2) var(--s4) calc(var(--s5) + env(safe-area-inset-bottom));box-shadow:var(--sh2);overflow-y:auto}
   .sheet.on{transform:none}
-  .sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--border2);margin:0 auto var(--s4);flex:none}
+  .sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--border2);margin:0 auto var(--s4);flex:none}
   .sheet .sh{display:flex;align-items:center;margin-bottom:var(--s4)}
   .sheet .sh h2{flex:1;font-size:var(--f4);font-weight:600}
   .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2);margin-bottom:var(--s4)}
   .tile{background:var(--surface2);border-radius:var(--r3);padding:var(--s3) var(--s1);display:flex;flex-direction:column;align-items:center;gap:var(--s2);font-size:var(--f1);font-weight:500;color:var(--text);transition:transform var(--dur-fast) var(--ease),background var(--dur-fast)}
   .tile:active{transform:scale(.95);background:var(--surface3)}
-  .tile svg{width:24px;height:24px;stroke:var(--accent);fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  .tile svg{width:24px;height:24px;stroke:var(--accent-texte);fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
   .opt{display:flex;align-items:center;gap:var(--s3);width:100%;text-align:left;min-height:56px;padding:var(--s2) 0;border-top:1px solid var(--border)}
   .opt:active{opacity:.7}
-  .opt .sq{width:36px;height:36px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;color:var(--accent);flex:none}
+  .opt .sq{width:36px;height:36px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;color:var(--accent-texte);flex:none}
   .opt .sq svg{width:var(--ico);height:var(--ico);stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
   .opt .tx{flex:1;min-width:0}
   .opt .tx b{display:block;font-size:var(--f3);font-weight:500}
@@ -403,7 +427,15 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
   .btn{height:var(--h-touch)}
   .btn.sm{height:40px;font-size:var(--f2)}
   .dico input,.lnkform input,.drawer .dc input,.drawer .dc textarea{font-size:var(--f3)!important}
-  .toast{bottom:calc(var(--dock-b) + 76px)}
+  .toast{top:calc(var(--g-haut) + var(--s2));bottom:auto;transform:translate(-50%,-80px) scale(.8)}   /* gabarit : toast discret sous l'en-tête */
+  .toast.on{transform:translate(-50%,0) scale(1)}
+  /* gabarit « une ligne » : petits écrans → marges réduites, puis libellé court (palier 1 puis 4) */
+  @media(max-width:374px){.seg button{padding:0 var(--s2)} #segDev .ct{display:none}}
+  /* bulle du dock : largeur de case entière, pour un retrait de 5 px identique aux deux bouts */
+  @supports (width:round(down,10px,4px)){
+    .g-basbar{justify-content:space-between}
+    .g-dock{flex:0 0 auto;width:calc(round(down,calc(100% - 84px),4px) + 10px)}
+  }
 }
 
 /* ---------- iOS 26 plein écran : actif sur mobile, sans dépendre du mode app ----------
@@ -419,7 +451,6 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
    Ici : seulement de quoi garder la charte (pastilles aux couleurs de l'app)
    et les réglages « Matière du verre ». Retour arrière : supprimer ce bloc et les deux lignes en bas. */
 .seg.mo-seg>.mo-thumb{background:var(--surface3);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.tabbar.mo-seg>.mo-thumb{background:var(--accent-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 22px -10px var(--accent)}
 /* halo de l'éditeur : seulement pendant un travail de l'IA, jamais à la saisie ni au survol */
 .editor.mo-ringed:not(.mo-busy)>:is(.mo-ring,.mo-glow){opacity:0!important}
 .editor.mo-ringed:not(.mo-busy)>:is(.mo-ring,.mo-glow) i{animation-play-state:paused!important}
@@ -427,11 +458,23 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 .lgset .lgr{display:flex;flex-direction:column;gap:6px}
 .lgset .lgh{display:flex;align-items:center;justify-content:space-between;font-size:var(--f1);color:var(--text2)}
 .lgset .lgh b{font-weight:500;color:var(--text)}
-.lgset .lgh .num{color:var(--accent);font-weight:600}
+.lgset .lgh .num{color:var(--accent-texte);font-weight:600}
 .lgset input[type=range]{width:100%;accent-color:var(--accent)}
 .lgset .lge{display:flex;justify-content:space-between;font-size:11px;color:var(--text3)}
 .lgset .btn{width:100%}
 .pctrl label{white-space:nowrap}
+/* m02 Theme Switch (catalogue) : aperçu sombre, ciel de jour → nuit aux couleurs de l'app. Le bouton #btnDark et son clic restent ceux d'origine. */
+.fe-theme,.fe-theme:hover,.fe-theme.on{width:auto;background:none}
+.fe-theme b{display:flex;position:relative;overflow:hidden;width:60px;height:32px;padding:4px;border-radius:16px;
+  background:linear-gradient(180deg,var(--c-clair),var(--c-pale));box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);transition:background .5s var(--ease)}
+.fe-theme.on b{background:linear-gradient(180deg,var(--c-nuit),var(--c-sombre))}
+.fe-theme i{width:24px;height:24px;border-radius:12px;background:var(--fe-soleil);box-shadow:0 0 12px var(--fe-soleil);position:relative;z-index:1;
+  transition:transform .5s var(--fe-ressort),background .4s var(--ease),box-shadow .4s var(--ease)}
+.fe-theme.on i{transform:translateX(28px);background:var(--c-pale);box-shadow:inset -6px -4px 0 color-mix(in srgb,var(--c-clair) 40%,#9AA6B8),0 0 10px rgba(255,255,255,.35)}
+.fe-theme .st{position:absolute;width:2px;height:2px;border-radius:1px;background:#fff;opacity:0;transition:opacity .5s var(--ease)}
+.fe-theme.on .st{opacity:.9}
+.fe-theme:active b{transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){.fe-theme *{transition-duration:.01ms!important}}
 </style>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -458,15 +501,15 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 
 <div class="app" id="app" data-view="edit">
 
-  <header class="mhead">
-    <div class="ttl"><h1>Formateur</h1><div class="sub"><span class="dot"></span>Brouillon enregistré</div></div>
-    <button class="icobtn round" id="mClear" aria-label="Effacer tout le mail"><svg><use href="#i-trash"/></svg></button>
-    <button class="icobtn round" id="mDark" aria-label="Aperçu en thème sombre"><svg><use href="#i-moon"/></svg></button>
-    <button class="icobtn round" id="mMore" aria-label="Plus d'options"><svg><use href="#i-more"/></svg></button>
+  <header class="mhead g-top">
+    <div class="ttl g-marque"><span class="g-logo"><img src="logo.svg?v=2" alt=""></span><h1>Formateur</h1><div class="sub"><span class="dot"></span>Brouillon enregistré</div></div>
+    <button class="icobtn round g-rond" id="mClear" aria-label="Effacer tout le mail"><svg><use href="#i-trash"/></svg></button>
+    <button class="icobtn round g-rond" id="mDark" aria-label="Aperçu en thème sombre"><svg><use href="#i-moon"/></svg></button>
+    <button class="icobtn round g-rond" id="mMore" aria-label="Plus d'options"><svg><use href="#i-more"/></svg></button>
   </header>
 
   <nav class="rail">
-    <div class="mark">A</div>
+    <div class="mark"><img src="logo.svg?v=2" alt="Formateur d'emails"></div>
     <button id="btnTpl" title="Modèles et blocs" aria-label="Modèles et blocs"><svg><use href="#i-tpl"/></svg></button>
     <button id="btnLink" title="Mes liens (⌘K)" aria-label="Mes liens"><svg><use href="#i-link"/></svg></button>
     <button id="btnIA" title="Assistant IA" aria-label="Assistant IA"><svg><use href="#i-ia"/></svg></button>
@@ -477,6 +520,8 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
     <button id="btnSet" title="Réglages" aria-label="Réglages"><svg><use href="#i-set"/></svg></button>
   </nav>
 
+  <!-- gabarit : zone du glissé entre écrans (transparente au bureau) -->
+  <div class="g-vues" id="vues">
   <main class="main">
     <div class="bar">
       <div class="ttl"><h1>Formateur d'emails</h1><div class="sub"><span class="dot"></span>Brouillon enregistré automatiquement</div></div>
@@ -485,13 +530,13 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
       <button class="btn pri" id="btnHtml"><svg class="ico sm"><use href="#i-copy"/></svg>Copier pour Gmail <kbd>⌘⏎</kbd></button>
     </div>
 
-    <div class="subject card">
+    <div class="subject card g-lisible">
       <span class="lbl">Objet</span>
       <input id="subj" placeholder="Objet du message" autocomplete="off" spellcheck="true">
       <span class="meter" id="meter"><span class="track"><span class="fill" id="sfill"></span></span><span class="n num" id="sn">0</span></span>
     </div>
 
-    <div class="editor card">
+    <div class="editor card g-lisible">
       <div class="editwrap">
         <textarea id="body" spellcheck="true" placeholder="Colle ou écris ton message ici.
 
@@ -513,7 +558,7 @@ Titres, étiquettes, montants, dates, horaires, lieux et livrables passent en gr
         <button data-v="bold">Gras <span class="num" id="bcount">0</span></button>
       </div>
       <span class="sp"></span>
-      <button class="icobtn" id="btnDark" title="Aperçu en thème sombre" aria-label="Aperçu en thème sombre"><svg><use href="#i-moon"/></svg></button>
+      <button class="icobtn fe-theme" id="btnDark" role="switch" aria-checked="false" title="Aperçu en thème sombre" aria-label="Aperçu en thème sombre"><b><i></i><span class="st" style="left:14px;top:8px"></span><span class="st" style="left:24px;top:21px"></span><span class="st" style="left:9px;top:19px"></span></b></button>
       <button class="icobtn" id="btnFull" title="Masquer ou afficher l'éditeur" aria-label="Masquer ou afficher l'éditeur"><svg><use href="#i-max"/></svg></button>
     </div>
 
@@ -537,15 +582,18 @@ Titres, étiquettes, montants, dates, horaires, lieux et livrables passent en gr
     <div class="readout" id="readout"></div>
     <div class="insp" id="insp"></div>
   </aside>
+  </div>
 
-  <div class="dock">
-    <div class="tabbar" role="tablist">
-      <button data-t="edit" class="on" aria-label="Rédaction"><svg><use href="#i-edit"/></svg></button>
-      <button data-t="desk" aria-label="Aperçu bureau"><svg><use href="#i-desk"/></svg></button>
-      <button data-t="phone" aria-label="Aperçu iPhone"><svg><use href="#i-phone"/></svg></button>
-      <button data-t="bold" aria-label="Inspecteur de gras"><svg><use href="#i-bold"/></svg><span class="badge" id="tbBadge"></span></button>
+  <div class="dock g-basbar">
+    <nav class="g-dock" id="gDock" aria-label="Écrans">
+    <div class="tabbar g-tabs" role="tablist">
+      <button data-t="edit" class="g-tab on" aria-label="Rédaction"><svg><use href="#i-edit"/></svg></button>
+      <button data-t="desk" class="g-tab" aria-label="Aperçu bureau"><svg><use href="#i-desk"/></svg></button>
+      <button data-t="phone" class="g-tab" aria-label="Aperçu iPhone"><svg><use href="#i-phone"/></svg></button>
+      <button data-t="bold" class="g-tab" aria-label="Inspecteur de gras"><svg><use href="#i-bold"/></svg><span class="badge" id="tbBadge"></span></button>
     </div>
-    <button class="fab" id="mCopy" data-glass-tint="#C6A15B" aria-label="Copier pour Gmail"><svg><use href="#i-copy"/></svg></button>
+    </nav>
+    <button class="fab g-plus" id="mCopy" data-glass-tint="#2879D0" aria-label="Copier pour Gmail"><svg><use href="#i-copy"/></svg></button>
   </div>
 </div>
 
@@ -565,10 +613,10 @@ Titres, étiquettes, montants, dates, horaires, lieux et livrables passent en gr
     <button class="tile" data-go="btnIA"><svg><use href="#i-ia"/></svg>IA</button>
     <button class="tile" data-go="btnHist"><svg><use href="#i-hist"/></svg>Historique</button>
   </div>
-  <button class="opt" data-go="btnPara"><span class="sq"><svg><use href="#i-para"/></svg></span><span class="tx"><b>Structurer en paragraphes</b><span>Aère les blocs trop longs</span></span><svg class="chev"><use href="#i-chev"/></svg></button>
-  <button class="opt" data-go="btnClean"><span class="sq"><svg><use href="#i-clean"/></svg></span><span class="tx"><b>Nettoyer la typographie</b><span>Insécables, « », apostrophes</span></span><svg class="chev"><use href="#i-chev"/></svg></button>
-  <button class="opt" data-go="btnTxt"><span class="sq"><svg><use href="#i-txt"/></svg></span><span class="tx"><b>Copier en texte brut</b><span>Pour Outlook ou un SMS</span></span><svg class="chev"><use href="#i-chev"/></svg></button>
-  <button class="opt" data-go="btnSet"><span class="sq"><svg><use href="#i-set"/></svg></span><span class="tx"><b>Réglages</b><span>Intensité du gras, IA, dictionnaire</span></span><svg class="chev"><use href="#i-chev"/></svg></button>
+  <button class="opt" data-bloc data-go="btnPara"><span class="sq"><svg><use href="#i-para"/></svg></span><span class="tx"><b>Structurer en paragraphes</b><span>Aère les blocs trop longs</span></span><svg class="chev"><use href="#i-chev"/></svg></button>
+  <button class="opt" data-bloc data-go="btnClean"><span class="sq"><svg><use href="#i-clean"/></svg></span><span class="tx"><b>Nettoyer la typographie</b><span>Insécables, « », apostrophes</span></span><svg class="chev"><use href="#i-chev"/></svg></button>
+  <button class="opt" data-bloc data-go="btnTxt"><span class="sq"><svg><use href="#i-txt"/></svg></span><span class="tx"><b>Copier en texte brut</b><span>Pour Outlook ou un SMS</span></span><svg class="chev"><use href="#i-chev"/></svg></button>
+  <button class="opt" data-bloc data-go="btnSet"><span class="sq"><svg><use href="#i-set"/></svg></span><span class="tx"><b>Réglages</b><span>Intensité du gras, IA, dictionnaire</span></span><svg class="chev"><use href="#i-chev"/></svg></button>
 </aside>
 
 <div class="toast" id="toast"><span class="i"></span><span id="tmsg"></span></div>
@@ -877,7 +925,7 @@ function deskHTML(inner){
 }
 function phoneHTML(inner){
   return '<div class="seg" id="segDev" style="margin-bottom:12px">'
-    +[375,393,440].map(function(w){return '<button data-w="'+w+'"'+(w===DEVW?' class="on"':'')+'>'+(w===375?'SE':w===393?'iPhone 15':'Pro Max')+' · '+w+'</button>';}).join('')
+    +[375,393,440].map(function(w){return '<button data-w="'+w+'"'+(w===DEVW?' class="on"':'')+'>'+'<span class="nm">'+(w===375?'SE':w===393?'iPhone 15':'Pro Max')+'</span><span class="ct"> · '+w+'</span></button>';}).join('')
     +'</div>'
    +'<div class="ruler"><span>écran</span><span class="l"></span><span class="num">'+DEVW+' pt</span></div>'
    +'<div class="scaler" id="scP"><div class="phone" style="width:'+(DEVW+20)+'px">'
@@ -1678,7 +1726,7 @@ window.addEventListener('resize',function(){clearTimeout(window.rz);window.rz=se
     el('subj').value='';el('body').value='';render();
     toast('Mail effacé',0,{l:'Annuler',f:function(){el('subj').value=s0;el('body').value=b0;render();}});
   });
-  function syncDark(){el('mDark').classList.toggle('on',el('btnDark').classList.contains('on'));}
+  function syncDark(){var on=el('btnDark').classList.contains('on');el('mDark').classList.toggle('on',on);el('btnDark').setAttribute('aria-checked',on);}
   new MutationObserver(syncDark).observe(el('btnDark'),{attributes:true,attributeFilter:['class']});
   syncDark();
 
@@ -1709,13 +1757,15 @@ window.addEventListener('resize',function(){clearTimeout(window.rz);window.rz=se
   /* ---------- Matière du verre (déc. 2026) ----------
      Deux jauges lues en direct par liquid-glass.js : --lg-verre (Clair → Teinté) et --lg-teinte
      (verre pur → couleur d'origine des cartes). Gardées dans ce navigateur (fe_verre). */
-  var LG0={verre:50,teinte:50},LG=Object.assign({},LG0,STORE.get('verre',{}));
-  function lgApply(){var r=document.documentElement.style;r.setProperty('--lg-verre',LG.verre);r.setProperty('--lg-teinte',LG.teinte);}
+  var LG0={verre:50,teinte:50,contraste:0},LG=Object.assign({},LG0,STORE.get('verre',{}));
+  /* gabarit : --g-contraste (0–1) éclaircit les textes secondaires et pose un voile sous le texte des cartes .g-lisible */
+  function lgApply(){var r=document.documentElement.style;r.setProperty('--lg-verre',LG.verre);r.setProperty('--lg-teinte',LG.teinte);r.setProperty('--g-contraste',(LG.contraste/100).toFixed(2));}
   function lgRow(k,titre,g,d){return '<div class="lgr"><div class="lgh"><b>'+titre+'</b><span class="num" data-lgv="'+k+'">'+LG[k]+'</span></div>'
     +'<input type="range" min="0" max="100" step="1" value="'+LG[k]+'" data-lg="'+k+'" aria-label="'+titre+'">'
     +'<div class="lge"><span>'+g+'</span><span>'+d+'</span></div></div>';}
   window.lgPanel=function(){return '<div class="lbl" style="padding:6px 12px 8px">Matière du verre</div><div class="lgset">'
     +lgRow('verre','Transparence','Clair','Teinté')+lgRow('teinte','Teinte des cartes','Verre','Couleur d’origine')
+    +lgRow('contraste','Contraste des cartes','D’origine','Très lisible')
     +'<button class="btn sm" data-lg-reset>Revenir au réglage d’origine</button></div>';};
   var dbody=el('dbody');
   dbody.addEventListener('input',function(e){
@@ -1745,12 +1795,34 @@ window.addEventListener('resize',function(){clearTimeout(window.rz);window.rz=se
 })();
 </script>
 
+<!-- Gabarit : couleurs, dock (bulle, loupe, glissé) et relais vers les onglets d'origine. Retour arrière : supprimer ces deux balises. -->
+<script src="gabarit.js?v=1"></script>
+<script>
+(function(){
+  Gabarit.couleurs(['#080F24','#102B55','#164B9A','#2879D0','#72B9F5','#D9EEFF']);   // charte.json › formateur-emails
+  var nav=document.getElementById('gDock'),app=document.getElementById('app');
+  var tabs=[].slice.call(nav.querySelectorAll('.g-tab')),ORDRE=tabs.map(function(b){return b.dataset.t;});
+  /* le doigt et la souris sont gérés par le dock ; seuls le clavier et le relais ci-dessous cliquent les onglets */
+  nav.addEventListener('click',function(e){if(e.isTrusted&&e.detail>0)e.stopPropagation();},true);
+  var dock=Gabarit.dock({dock:nav,zone:'#vues',actif:Math.max(0,ORDRE.indexOf(app.dataset.view)),
+    onChange:function(i){var b=tabs[i];if(b&&!b.classList.contains('on'))b.click();}});
+  /* l'app change d'écran d'elle-même : la bulle suit */
+  new MutationObserver(function(){var i=ORDRE.indexOf(app.dataset.view);if(i>-1)dock.placer(i);})
+    .observe(app,{attributes:true,attributeFilter:['data-view']});
+  /* pastille du nombre de gras : la copie dans la loupe suit l'originale */
+  var tb=document.getElementById('tbBadge'),lb=nav.querySelector('.g-lens .badge');
+  function badge(){if(lb){lb.textContent=tb.textContent;lb.dataset.n=tb.dataset.n||'';}}
+  new MutationObserver(badge).observe(tb,{childList:true,characterData:true,subtree:true,attributes:true});badge();
+  window.FEdock=dock;
+})();
+</script>
+
 <!-- Liquid Glass (Glisse). Pour revenir en arrière : supprimer cette ligne. -->
-<script src="liquid-glass.js?v=1" data-select=".card, .tabbar, .icobtn.round, .fab, .seg, .sheet, .drawer, .toast"
+<script src="liquid-glass.js?v=1" data-select=".card, .icobtn.round:not(.g-rond), .fab, .seg, .sheet, .drawer, .toast"
   data-tone="equilibre" data-tint="adaptatif" data-refraction="auto"
   data-accent="var(--accent)" data-convert="slider"></script>
 <!-- Moments premium. Pour revenir en arrière : supprimer cette ligne. -->
-<script src="moments.js?v=1" data-light=".card" data-seg=".seg, .tabbar" data-bump="#bcount, #tbBadge"
-  data-ring=".editor" data-ring-colors="accent" data-accent="rgba(226,198,140,.9)"></script>
+<script src="moments.js?v=1" data-light=".card" data-seg=".seg" data-bump="#bcount, #tbBadge"
+  data-ring=".editor" data-ring-colors="accent" data-accent="rgb(114 185 245 / .9)"></script>
 </body>
 </html>
