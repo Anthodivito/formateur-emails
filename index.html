@@ -475,6 +475,24 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
 .fe-theme.on .st{opacity:.9}
 .fe-theme:active b{transform:scale(.94)}
 @media (prefers-reduced-motion:reduce){.fe-theme *{transition-duration:.01ms!important}}
+
+/* ===== Gabarit « Marque » v2 (08/12/2026) — même place, au pixel près, dans toutes les apps ======
+   iPhone : logo 36 px à 16 px du bord, 28 px sous la zone iOS ; nom 20 px / 600 à 64 px.
+   Bureau : logo 36 px en 24 × 40 (fixe), nom à 72 px ; barre étroite = 84 px ; titre de page centré
+   sur la ligne du logo (58 px), mesuré par gMarque en bas de page. Contrôle : Gabarit/scripts/marque-cible.py */
+.g-marque{gap:12px!important}
+.g-marque .g-logo{width:36px!important;height:36px!important;margin:0!important;flex:none!important}
+.g-marque .g-logo :is(img,svg){width:100%;height:100%;display:block}
+.g-marque b{font-size:20px!important;font-weight:600!important;line-height:1.2!important;letter-spacing:-.01em}
+.mhead.g-top{padding-top:calc(env(safe-area-inset-top,0px) + 24px)!important;padding-left:16px!important}
+.mhead.g-top .g-marque{min-height:44px;align-items:center}
+@media (min-width:981px){
+  .rail .mark.g-marque{position:fixed!important;left:24px!important;top:40px!important;margin:0!important;padding:0!important;
+    height:36px!important;min-height:0!important;z-index:40;justify-content:flex-start!important;display:flex!important}
+  .rail{padding-top:100px!important}
+  .app{--rail:84px}
+}
+
 </style>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -509,7 +527,7 @@ svg.sprite{position:absolute;width:0;height:0;overflow:hidden}
   </header>
 
   <nav class="rail">
-    <div class="mark"><img src="logo.svg?v=2" alt="Formateur d'emails"></div>
+    <div class="mark g-marque"><span class="g-logo"><img src="logo.svg?v=2" alt="Formateur d'emails"></span></div>
     <button id="btnTpl" title="Modèles et blocs" aria-label="Modèles et blocs"><svg><use href="#i-tpl"/></svg></button>
     <button id="btnLink" title="Mes liens (⌘K)" aria-label="Mes liens"><svg><use href="#i-link"/></svg></button>
     <button id="btnIA" title="Assistant IA" aria-label="Assistant IA"><svg><use href="#i-ia"/></svg></button>
@@ -1824,5 +1842,19 @@ window.addEventListener('resize',function(){clearTimeout(window.rz);window.rz=se
 <!-- Moments premium. Pour revenir en arrière : supprimer cette ligne. -->
 <script src="moments.js?v=1" data-light=".card" data-seg=".seg" data-bump="#bcount, #tbBadge"
   data-ring=".editor" data-ring-colors="accent" data-accent="rgb(114 185 245 / .9)"></script>
+<script>
+/* Gabarit « Marque » v2 — bureau : le titre de la page est centré sur la ligne du logo, mesuré à chaque rendu */
+(function(Z,T,B){var t=0;
+  function c1(e){var r=document.createRange();r.selectNodeContents(e);var q=[].slice.call(r.getClientRects()).filter(function(q){return q.width>1&&q.height>1}).sort(function(a,b){return a.top-b.top})[0]||e.getBoundingClientRect();return q.top+q.height/2+scrollY}
+  function al(){var z=document.querySelector(Z),b=document.querySelector(B);if(!z)return;z.style.paddingTop='';z.style.marginTop='';
+    if(!b||b.getBoundingClientRect().width===0)return;
+    var h=[].slice.call(z.querySelectorAll(T)).filter(function(e){return e.getBoundingClientRect().height>0&&!e.closest('.g-marque')})[0];if(!h)return;
+    var l=b.getBoundingClientRect(),d=(l.top+l.height/2)-c1(h),pt=parseFloat(getComputedStyle(z).paddingTop)||0;
+    if(Math.abs(d)<.25)return;if(pt+d>=0)z.style.paddingTop=(pt+d)+'px';else{z.style.paddingTop='0px';z.style.marginTop=(pt+d)+'px'}}
+  function f(){cancelAnimationFrame(t);t=requestAnimationFrame(al)}
+  var z=document.querySelector(Z);if(z)new MutationObserver(f).observe(z,{childList:true,subtree:true});
+  addEventListener('resize',f);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f);f();
+})(".main",".bar h1",".rail .g-marque .g-logo");
+</script>
 </body>
 </html>
