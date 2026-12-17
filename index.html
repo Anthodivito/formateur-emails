@@ -16,7 +16,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <!-- Gabarit commun (rôles de couleur, en-tête, dock, jauges). Source : ~/Documents/Projets/Gabarit/kit -->
-<link rel="stylesheet" href="gabarit.css?v=1">
+<!-- Gabarit en ligne (migration 005) : le kit commun est lu à une seule adresse ; si elle ne répond pas,
+     la copie locale prend le relais. ?kit=test dans l'adresse = essayer la version test sur cet appareil. -->
+<script>(function(){var B='https://gabarit-anthonycarrel.vercel.app/',c='stable',m=/[?&]kit=(test|stable)\b/.exec(location.search);try{if(m)localStorage.setItem('gabarit-canal',m[1]);c=localStorage.getItem('gabarit-canal')||c}catch(e){}var K=B+(c==='test'?'test':'stable')+'/',q=[];window.GK={canal:c,css:function(f,l){document.write('<link rel="stylesheet" href="'+K+f+'" onerror="this.onerror=null;this.href=\''+l+'\'">')},js:function(f,g,l,a){q.push([g,l,a||'']);document.write('<script src="'+K+f+'" '+(a||'')+'><\/script><script>GK.secours()<\/script>')},secours:function(){var x=q.shift();if(x&&!window[x[0]])document.write('<script src="'+x[1]+'" '+x[2]+'><\/script>')}}})();</script>
+<script>GK.css("gabarit.css","gabarit.css?v=1")</script>
 <style>
 /* =========================================================
    SYSTÈME CARREL — identique d'un outil à l'autre.
@@ -1814,7 +1817,7 @@ window.addEventListener('resize',function(){clearTimeout(window.rz);window.rz=se
 </script>
 
 <!-- Gabarit : couleurs, dock (bulle, loupe, glissé) et relais vers les onglets d'origine. Retour arrière : supprimer ces deux balises. -->
-<script src="gabarit.js?v=1"></script>
+<script>GK.js("gabarit.js","Gabarit","gabarit.js?v=1","")</script>
 <script>
 (function(){
   Gabarit.couleurs(['#080F24','#102B55','#164B9A','#2879D0','#72B9F5','#D9EEFF']);   // charte.json › formateur-emails
@@ -1836,12 +1839,9 @@ window.addEventListener('resize',function(){clearTimeout(window.rz);window.rz=se
 </script>
 
 <!-- Liquid Glass (Glisse). Pour revenir en arrière : supprimer cette ligne. -->
-<script src="liquid-glass.js?v=1" data-select=".card, .icobtn.round:not(.g-rond), .fab, .seg, .sheet, .drawer, .toast"
-  data-tone="equilibre" data-tint="adaptatif" data-refraction="auto"
-  data-accent="var(--accent)" data-convert="slider"></script>
+<script>GK.js("liquid-glass.js","LiquidGlass","liquid-glass.js?v=1","data-select=\".card, .icobtn.round:not(.g-rond), .fab, .seg, .sheet, .drawer, .toast\" data-tone=\"equilibre\" data-tint=\"adaptatif\" data-refraction=\"auto\" data-accent=\"var(--accent)\" data-convert=\"slider\"")</script>
 <!-- Moments premium. Pour revenir en arrière : supprimer cette ligne. -->
-<script src="moments.js?v=1" data-light=".card" data-seg=".seg" data-bump="#bcount, #tbBadge"
-  data-ring=".editor" data-ring-colors="accent" data-accent="rgb(114 185 245 / .9)"></script>
+<script>GK.js("moments.js","Moments","moments.js?v=1","data-light=\".card\" data-seg=\".seg\" data-bump=\"#bcount, #tbBadge\" data-ring=\".editor\" data-ring-colors=\"accent\" data-accent=\"rgb(114 185 245 / .9)\"")</script>
 <script>
 /* Gabarit « Marque » v2 — bureau : le titre de la page est centré sur la ligne du logo, mesuré à chaque rendu */
 (function(Z,T,B){var t=0;
